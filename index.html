@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Verifikasi Sertifikat</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+<title>Superprof Verify | Verifikasi Sertifikat</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -202,15 +201,15 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
 </head>
 <body>
 
-<div class="env-banner" id="env-banner">Fitur simpan data hanya aktif saat halaman ini dibuka lewat preview/publikasi Claude — bukan sebagai file HTML yang di-download lalu dibuka langsung di browser.</div>
+<div class="env-banner" id="env-banner">Mode lokal aktif: data tersimpan di browser ini. Untuk akses lintas perangkat, hubungkan aplikasi ke backend bersama.</div>
 
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand-lockup">
       <img class="brand-logo" src="data:image/png;base64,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" alt="Logo" />
       <div class="brand-text">
-        <span class="name">Verifikasi Sertifikat</span>
-        <span class="tag">Cek keaslian secara online</span>
+        <span class="name">Superprof Verify</span>
+        <span class="tag">Sertifikat digital terpercaya</span>
       </div>
     </div>
     <nav class="tabs">
@@ -254,7 +253,7 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
       </div>
     </div>
 
-    <p class="footer-note">Data sertifikat pada aplikasi ini tersimpan bersama (shared) dan dapat dilihat oleh siapa pun yang membuka aplikasi ini — cocok untuk verifikasi publik, tapi jangan menyimpan data pribadi sensitif di luar yang memang perlu ditampilkan untuk verifikasi.</p>
+    <p class="footer-note">Mode lokal menyimpan data di browser ini. Saat dipasang dengan backend bersama, sertifikat dapat diverifikasi lintas perangkat. Tampilkan hanya data penerima yang memang diperlukan.</p>
   </section>
 
   <!-- ADMIN VIEW -->
@@ -269,7 +268,8 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
           <input class="input" type="password" id="admin-pass" placeholder="Masukkan kata sandi" />
         </div>
         <button class="btn btn-primary btn-block" id="btn-admin-login">Masuk</button>
-       </div>
+        <p style="font-size:11.5px;color:var(--ink-faint);margin:4px 0 0;">Kata sandi awal: <b>admin123</b>. Ganti setelah masuk lewat menu Pengaturan.</p>
+      </div>
     </div>
 
     <div id="admin-panel" class="admin-grid" style="display:none;">
@@ -297,7 +297,7 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
               <input required id="f-program" placeholder="cth. Pelatihan Data Analytics Batch 4" />
             </div>
             <div class="field">
-              <label for="f-instansi">Instansi / Lembaga penerbit</label>
+              <label for="f-instansi">Instansi penerbit</label>
               <input required id="f-instansi" placeholder="cth. Yayasan Digital Nusantara" />
             </div>
             <div class="field">
@@ -432,7 +432,10 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
   let certs = {};
 
   async function loadCerts(){
-    if(!STORAGE_OK){ return; }
+    if(!STORAGE_OK){
+      try{ certs = JSON.parse(localStorage.getItem(CERTS_KEY) || '{}'); }catch(e){ certs = {}; }
+      return;
+    }
     try{
       const res = await window.storage.get(CERTS_KEY, true);
       certs = res && res.value ? JSON.parse(res.value) : {};
@@ -443,8 +446,8 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 
   async function saveCerts(){
     if(!STORAGE_OK){
-      toast('Fitur simpan data hanya berfungsi saat dibuka lewat preview Claude, bukan file HTML yang di-download.');
-      return false;
+      try{ localStorage.setItem(CERTS_KEY, JSON.stringify(certs)); return true; }
+      catch(e){ toast('Gagal menyimpan data di browser ini.'); return false; }
     }
     try{
       const res = await window.storage.set(CERTS_KEY, JSON.stringify(certs), true);
@@ -457,7 +460,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
   }
 
   async function loadPassword(){
-    if(!STORAGE_OK) return 'admin123';
+    if(!STORAGE_OK) return localStorage.getItem(PASS_KEY) || 'admin123';
     try{
       const res = await window.storage.get(PASS_KEY, true);
       return res && res.value ? res.value : 'admin123';
@@ -467,7 +470,10 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
   }
 
   async function savePassword(pw){
-    if(!STORAGE_OK){ toast('Tidak bisa menyimpan kata sandi di lingkungan ini.'); return false; }
+    if(!STORAGE_OK){
+      try{ localStorage.setItem(PASS_KEY, pw); return true; }
+      catch(e){ toast('Gagal menyimpan kata sandi di browser ini.'); return false; }
+    }
     try{
       await window.storage.set(PASS_KEY, pw, true);
       return true;
@@ -499,7 +505,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
         <div class="detail-list">
           <div class="detail-row"><span class="k">Nama penerima</span><span class="v">${escapeHtml(cert.nama)}</span></div>
           <div class="detail-row"><span class="k">Program</span><span class="v">${escapeHtml(cert.program)}</span></div>
-          <div class="detail-row"><span class="k">Instansi / Lembaga Penerbit </span><span class="v">${escapeHtml(cert.instansi)}</span></div>
+          <div class="detail-row"><span class="k">Instansi</span><span class="v">${escapeHtml(cert.instansi)}</span></div>
           <div class="detail-row"><span class="k">Tanggal terbit</span><span class="v">${fmtDate(cert.tanggal)}</span></div>
           ${cert.catatan ? `<div class="detail-row"><span class="k">Catatan</span><span class="v">${escapeHtml(cert.catatan)}</span></div>` : ''}
         </div>`;
@@ -564,13 +570,13 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     const canvas = $('#scanner-canvas');
     const ctx = canvas.getContext('2d');
 
-    function tick(){
+    async function tick(){
       if(video.readyState === video.HAVE_ENOUGH_DATA){
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = window.jsQR ? jsQR(imageData.data, imageData.width, imageData.height) : null;
+        const code = window.BarcodeDetector ? await detectQr(video) : null;
         if(code && code.data){
           closeScanner();
           $$('.tab').forEach(t=>t.classList.remove('active'));
@@ -586,6 +592,17 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     scanRAF = requestAnimationFrame(tick);
   }
 
+  async function detectQr(video){
+    if(!window.BarcodeDetector) return null;
+    try{
+      const detector = detectQr.detector || (detectQr.detector = new BarcodeDetector({formats:['qr_code']}));
+      const matches = await detector.detect(video);
+      return matches[0] ? { data: matches[0].rawValue } : null;
+    }catch(e){
+      return null;
+    }
+  }
+
   function closeScanner(){
     $('#scanner-overlay').classList.add('hidden');
     if(scanRAF) cancelAnimationFrame(scanRAF);
@@ -593,7 +610,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
   }
 
   $('#btn-open-scanner').addEventListener('click', ()=>{
-    if(!window.jsQR){ toast('Pemindai QR belum siap dimuat, coba lagi sebentar.'); }
+    if(!window.BarcodeDetector){ toast('Browser ini belum mendukung pemindaian QR. Gunakan nomor sertifikat manual.'); return; }
     openScanner();
   });
   $('#btn-close-scanner').addEventListener('click', closeScanner);
