@@ -268,6 +268,7 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
           <input class="input" type="password" id="admin-pass" placeholder="Masukkan kata sandi" />
         </div>
         <button class="btn btn-primary btn-block" id="btn-admin-login">Masuk</button>
+        <p style="font-size:11.5px;color:var(--ink-faint);margin:4px 0 0;">Kata sandi awal: <b>admin123</b>. Ganti setelah masuk lewat menu Pengaturan.</p>
       </div>
     </div>
 
@@ -470,6 +471,23 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
       return true;
     }catch(e){
       toast('Gagal menyimpan ke Supabase. Pastikan policy INSERT sudah dibuat.');
+      return false;
+    }
+  }
+
+  async function saveCertRecord(nomor, cert){
+    if(!ONLINE_OK){
+      try{ localStorage.setItem(CERTS_KEY, JSON.stringify(certs)); return true; }
+      catch(e){ toast('Gagal menyimpan data di browser ini.'); return false; }
+    }
+    try{
+      const response = await fetch(SUPABASE_REST + '/certificates', {method:'POST', headers:supabaseHeaders({'Prefer':'return=minimal'}), body:JSON.stringify({
+        nomor, nama:cert.nama, program:cert.program, instansi:cert.instansi, tanggal:cert.tanggal, catatan:cert.catatan || null
+      })});
+      if(!response.ok) throw new Error('HTTP ' + response.status);
+      return true;
+    }catch(e){
+      toast('Gagal menyimpan sertifikat baru ke Supabase. Pastikan policy INSERT sudah dibuat.');
       return false;
     }
   }
@@ -680,7 +698,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     }
 
     certs[id] = { nama, program, instansi, tanggal, catatan, createdAt: Date.now() };
-    const ok = await saveCerts();
+    const ok = await saveCertRecord(id, certs[id]);
 
     showIssuedPanel(id, qrSvg, ok);
     e.target.reset();
@@ -699,7 +717,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
       </div>
       <div style="width:140px;height:140px;margin:0 auto;">${qrSvg}</div>
       <div style="margin-top:10px;font-weight:600;">${escapeHtml(id)}</div>
-      ${!saved ? '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px;">Data tidak tersimpan karena penyimpanan hanya aktif saat halaman ini dibuka lewat preview/publikasi Claude, bukan file HTML yang di-download.</p>' : ''}
+      ${!saved ? '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px;">Periksa koneksi Supabase dan policy INSERT pada tabel certificates, lalu coba lagi.</p>' : ''}
     `;
     const form = $('#form-add-cert');
     const existing = document.getElementById('issued-panel');
