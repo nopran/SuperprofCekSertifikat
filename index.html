@@ -201,7 +201,7 @@ p.lede{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:54ch;marg
 </head>
 <body>
 
-<div class="env-banner" id="env-banner">Mode lokal aktif: data tersimpan di browser ini. Untuk akses lintas perangkat, hubungkan aplikasi ke backend bersama.</div>
+<div class="env-banner" id="env-banner">Mode online aktif: data sertifikat tersimpan di Supabase dan dapat diverifikasi lintas perangkat.</div>
 
 <div class="topbar">
   <div class="topbar-inner">
@@ -423,62 +423,76 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     });
   }
 
-  // ---------- storage ----------
-  const STORAGE_OK = !!(window.storage && window.storage.get && window.storage.set);
-  if(!STORAGE_OK){ $('#env-banner').classList.add('show'); }
+  // ---------- Supabase and local fallback ----------
+  const SUPABASE_URL = 'https://jcpiinnvoqgkdovcewlf.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjcGlpbm52b3Fna2RvdmNld2xmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTEwOTUsImV4cCI6MjEwMzA2NzA5NX0.1dpci01-PzpZe-G25147wcWxhl24EIcmgyhh13EDJAs';
+  const SUPABASE_REST = SUPABASE_URL + '/rest/v1';
+  const ONLINE_OK = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+  if(ONLINE_OK){ $('#env-banner').classList.add('show'); }
 
   const CERTS_KEY = 'certificates';
   const PASS_KEY = 'admin-password';
   let certs = {};
 
+  function supabaseHeaders(extra){
+    return Object.assign({
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json'
+    }, extra || {});
+  }
+
   async function loadCerts(){
-    if(!STORAGE_OK){
+    if(!ONLINE_OK){
       try{ certs = JSON.parse(localStorage.getItem(CERTS_KEY) || '{}'); }catch(e){ certs = {}; }
       return;
     }
     try{
-      const res = await window.storage.get(CERTS_KEY, true);
-      certs = res && res.value ? JSON.parse(res.value) : {};
-    }catch(e){
+      const response = await fetch(SUPABASE_REST + '/certificates?select=nomor,nama,program,instansi,tanggal,catatan,created_at&order=created_at.desc', {headers:supabaseHeaders()});
+      if(!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = await response.json();
       certs = {};
+      rows.forEach(row=>{ certs[row.nomor] = Object.assign({}, row, {createdAt: row.created_at ? Date.parse(row.created_at) : 0}); });
+    }catch(e){
+      try{ certs = JSON.parse(localStorage.getItem(CERTS_KEY) || '{}'); }catch(f){ certs = {}; }
+      toast('Supabase tidak dapat diakses. Menggunakan data lokal sementara.');
     }
   }
 
   async function saveCerts(){
-    if(!STORAGE_OK){
+    if(!ONLINE_OK){
       try{ localStorage.setItem(CERTS_KEY, JSON.stringify(certs)); return true; }
       catch(e){ toast('Gagal menyimpan data di browser ini.'); return false; }
     }
     try{
-      const res = await window.storage.set(CERTS_KEY, JSON.stringify(certs), true);
-      if(!res) toast('Gagal menyimpan data (server menolak). Coba lagi.');
-      return !!res;
+      const rows = Object.entries(certs).map(([nomor, cert])=>({nomor, nama:cert.nama, program:cert.program, instansi:cert.instansi, tanggal:cert.tanggal, catatan:cert.catatan || null}));
+      const response = await fetch(SUPABASE_REST + '/certificates?on_conflict=nomor', {method:'POST', headers:supabaseHeaders({'Prefer':'resolution=merge-duplicates'}), body:JSON.stringify(rows)});
+      if(!response.ok) throw new Error('HTTP ' + response.status);
+      return true;
     }catch(e){
-      toast('Gagal menyimpan: ' + (e && e.message ? e.message : 'tidak diketahui'));
+      toast('Gagal menyimpan ke Supabase. Pastikan policy INSERT sudah dibuat.');
       return false;
     }
   }
 
   async function loadPassword(){
-    if(!STORAGE_OK) return localStorage.getItem(PASS_KEY) || 'admin123';
-    try{
-      const res = await window.storage.get(PASS_KEY, true);
-      return res && res.value ? res.value : 'admin123';
-    }catch(e){
-      return 'admin123';
-    }
+    return localStorage.getItem(PASS_KEY) || 'admin123';
   }
 
   async function savePassword(pw){
-    if(!STORAGE_OK){
-      try{ localStorage.setItem(PASS_KEY, pw); return true; }
-      catch(e){ toast('Gagal menyimpan kata sandi di browser ini.'); return false; }
-    }
+    try{ localStorage.setItem(PASS_KEY, pw); return true; }
+    catch(e){ toast('Gagal menyimpan kata sandi di browser ini.'); return false; }
+  }
+
+  async function deleteCert(nomor){
+    if(!ONLINE_OK){ delete certs[nomor]; return saveCerts(); }
     try{
-      await window.storage.set(PASS_KEY, pw, true);
+      const response = await fetch(SUPABASE_REST + '/certificates?nomor=eq.' + encodeURIComponent(nomor), {method:'DELETE', headers:supabaseHeaders()});
+      if(!response.ok) throw new Error('HTTP ' + response.status);
+      delete certs[nomor];
       return true;
     }catch(e){
-      toast('Gagal menyimpan kata sandi.');
+      toast('Gagal menghapus dari Supabase. Pastikan policy DELETE sudah dibuat.');
       return false;
     }
   }
@@ -743,8 +757,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     if(btn.dataset.action === 'delete'){
       if(!confirm('Hapus sertifikat ' + id + '? Tindakan ini tidak bisa dibatalkan.')) return;
       await loadCerts();
-      delete certs[id];
-      const ok = await saveCerts();
+      const ok = await deleteCert(id);
       if(ok){ toast('Sertifikat dihapus.'); await refreshAdminList($('#search-cert').value); }
     } else if(btn.dataset.action === 'download'){
       try{
